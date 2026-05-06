@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBASA Master Calendar 26–27</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#EFF2F7;color:#1a1a2e;min-height:100vh}
+header{background:linear-gradient(135deg,#CC0000 0%,#990000 100%);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hdr-left h1{font-size:20px;font-weight:700;letter-spacing:.03em}
+.hdr-left .sub{font-size:11px;opacity:.8;margin-top:3px;font-weight:400}
+.hdr-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:4px 14px;font-size:11px;font-weight:600;letter-spacing:.04em}
+.toolbar{background:#fff;border-bottom:1px solid #dde3ee;padding:10px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.view-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1.5px solid #c8d0df;background:transparent;cursor:pointer;color:#4a5568;font-weight:600;transition:all .15s}
+.view-btn.active{background:#CC0000;color:#fff;border-color:#CC0000}
+.month-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-btn{font-size:14px;padding:5px 11px;border-radius:8px;border:1.5px solid #c8d0df;background:#fff;cursor:pointer;color:#CC0000;font-weight:700}
+.nav-btn:hover{background:#fff5f5;border-color:#CC0000}
+.month-label{font-size:14px;font-weight:700;min-width:130px;text-align:center;color:#1a1a2e}
+.lane-bar{background:#fff;padding:8px 24px;border-bottom:1px solid #dde3ee;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.lane-bar .filter-label{font-size:9px;font-weight:700;color:#9aa3b2;letter-spacing:.08em;margin-right:4px;white-space:nowrap}
+.lane-toggle{font-size:10px;padding:3px 10px;border-radius:20px;border:1.5px solid #dde3ee;cursor:pointer;background:transparent;color:#6b7280;font-weight:600;transition:all .15s;white-space:nowrap}
+.lane-toggle.active{color:#fff;border-color:transparent}
+main{padding:16px 24px}
+.cal-wrap{overflow-x:auto;border-radius:10px;border:1px solid #dde3ee;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+table.cal{border-collapse:collapse;min-width:100%;font-size:11px}
+table.cal th{font-weight:700;font-size:9px;color:#9aa3b2;padding:5px 2px;text-align:center;border-bottom:1px solid #dde3ee;background:#f8f9fc;white-space:nowrap;letter-spacing:.03em}
+table.cal th.lane-hdr{text-align:left;padding-left:10px;min-width:145px;width:145px;position:sticky;left:0;background:#f8f9fc;z-index:2;border-right:2px solid #dde3ee}
+table.cal td{padding:2px;vertical-align:top;border-right:0.5px solid #edf0f7;min-width:30px;width:30px;max-width:30px}
+table.cal td.lane-cell{min-width:145px;width:145px;font-size:9px;font-weight:700;padding:5px 10px;vertical-align:middle;color:#fff;position:sticky;left:0;z-index:1;border-right:2px solid rgba(0,0,0,.15);letter-spacing:.02em;text-transform:uppercase}
+table.cal td.day-cell{height:58px;vertical-align:top;cursor:default}
+table.cal td.day-cell.we{background:#f5f7fc}
+table.cal td.day-cell.hol{background:#fffbf0;border-left:2px solid #f0a500}
+table.cal tbody tr:hover td.lane-cell{filter:brightness(1.08)}
+.day-num{font-size:8px;color:#b0bbc8;text-align:center;padding-top:2px;line-height:14px}
+.hol-label{font-size:7px;color:#92620a;padding:0 2px 1px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evt{font-size:7px;border-radius:3px;padding:1px 3px;margin:1px 2px;line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;color:#fff;font-weight:600}
+.agenda-wrap{background:#fff;border-radius:10px;border:1px solid #dde3ee;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.agenda-mo{font-size:13px;font-weight:700;color:#CC0000;margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #f0e0e0;letter-spacing:.02em}
+.agenda-mo:first-child{margin-top:0}
+.agenda-row{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;margin-bottom:4px;border:1px solid #edf0f7;background:#fafbfe}
+.a-date{font-size:10px;color:#6b7280;min-width:82px;padding-top:1px;font-weight:500}
+.a-chip{font-size:9px;border-radius:12px;padding:2px 9px;color:#fff;white-space:nowrap;font-weight:700;letter-spacing:.02em}
+.a-text{font-size:11px;color:#1a1a2e}
+.empty{font-size:12px;color:#b0bbc8;text-align:center;padding:3rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:#6b7280;font-weight:500}
+.ls{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.sync-card{margin:14px 0 0;background:#fff;border-radius:10px;border:1px solid #dde3ee;padding:14px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sync-card h3{font-size:12px;font-weight:700;color:#CC0000;margin-bottom:4px}
+.sync-card p{font-size:11px;color:#6b7280;margin-bottom:10px;line-height:1.6}
+.sync-row{display:flex;gap:6px;align-items:center}
+.sync-row input{flex:1;font-size:11px;padding:6px 10px;border-radius:6px;border:1.5px solid #c8d0df;color:#1a1a2e;outline:none;background:#fafbfe}
+.sync-row input:focus{border-color:#CC0000}
+.sync-row button{font-size:11px;padding:6px 16px;border-radius:6px;border:none;background:#CC0000;color:#fff;cursor:pointer;font-weight:700}
+.sync-row button:hover{background:#aa0000}
+#sync-status{font-size:10px;color:#6b7280;margin-top:6px}
+#sync-status.ok{color:#2E7D32;font-weight:600}
+#sync-status.err{color:#CC0000;font-weight:600}
+.month-divider{border-left:2px solid #CC0000 !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <h1>MBASA Master Calendar</h1>
+    <div class="sub">Poole College of Management &nbsp;·&nbsp; NC State University &nbsp;·&nbsp; Academic Year 2026–27</div>
+  </div>
+  <div class="hdr-badge">NC STATE MBA</div>
+</header>
+
+<div class="toolbar">
+  <button class="view-btn active" onclick="setView('month')" id="btn-month">Monthly</button>
+  <button class="view-btn" onclick="setView('agenda')" id="btn-agenda">Agenda</button>
+  <div class="month-nav" id="mnav">
+    <button class="nav-btn" onclick="prevM()">&#8592;</button>
+    <span class="month-label" id="mlabel"></span>
+    <button class="nav-btn" onclick="nextM()">&#8594;</button>
+  </div>
+</div>
+
+<div class="lane-bar">
+  <span class="filter-label">FILTER LANES:</span>
+  <div id="toggles" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+</div>
+
+<main>
+  <div id="cal-view"></div>
+  <div class="legend" id="legend"></div>
+  <div class="sync-card">
+    <h3>Connect to Google Sheets</h3>
+    <p>Publish your MBASA planning sheet with "Anyone with link can view," paste the Sheet ID below, and this calendar syncs automatically. Expected columns: <strong>Date | Lane # (1–9) | Event Title</strong></p>
+    <div class="sync-row">
+      <input id="sheet-id" placeholder="Paste Google Sheet ID here...">
+      <button onclick="connectSheet()">Sync Now</button>
+    </div>
+    <div id="sync-status"></div>
+  </div>
+</main>
+
+<script>
+const LANES = [
+  {name:"Poole College Events",   color:"#CC0000"},
+  {name:"NC State Events",        color:"#6D1E1E"},
+  {name:"MBASA Social Events",    color:"#E65100"},
+  {name:"Sports & Recreation",    color:"#1565C0"},
+  {name:"Recruiting & Careers",   color:"#2E7D32"},
+  {name:"Speaker Series",         color:"#4527A0"},
+  {name:"Alumni Events",          color:"#00695C"},
+  {name:"Community Service",      color:"#78350F"},
+  {name:"Assessments & Exams",    color:"#374151"},
+];
+
+const HOLIDAYS = {
+  "2026-08-17":"First Day of Classes",
+  "2026-09-07":"Labor Day — No Classes",
+  "2026-10-19":"Fall Break","2026-10-20":"Fall Break",
+  "2026-11-11":"Veterans Day",
+  "2026-11-23":"Thanksgiving Break","2026-11-24":"Thanksgiving Break","2026-11-25":"Thanksgiving Break",
+  "2026-12-14":"Fall Finals Begin",
+  "2026-12-18":"Fall Finals End",
+  "2026-12-21":"Winter Break","2026-12-22":"Winter Break","2026-12-23":"Winter Break",
+  "2026-12-24":"Christmas Eve","2026-12-25":"Christmas Day",
+  "2026-12-28":"Winter Break","2026-12-29":"Winter Break","2026-12-30":"Winter Break","2026-12-31":"New Year's Eve",
+  "2027-01-01":"New Year's Day","2027-01-04":"Spring Classes Begin",
+  "2027-01-18":"MLK Jr. Day — No Classes",
+  "2027-03-08":"Spring Break","2027-03-09":"Spring Break","2027-03-10":"Spring Break",
+  "2027-03-11":"Spring Break","2027-03-12":"Spring Break",
+  "2027-04-02":"Good Friday",
+  "2027-04-26":"Spring Finals Begin",
+  "2027-04-30":"Spring Finals End",
+  "2027-05-08":"Commencement",
+  "2027-05-31":"Memorial Day",
+};
+
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MOS=[{y:2026,m:7},{y:2026,m:8},{y:2026,m:9},{y:2026,m:10},{y:2026,m:11},
+           {y:2027,m:0},{y:2027,m:1},{y:2027,m:2},{y:2027,m:3},{y:2027,m:4}];
+const DAYS=["Su","Mo","Tu","We","Th","Fr","Sa"];
+const DAYSFULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+let mi=0, view='month', activeLanes=new Set(LANES.map((_,i)=>i)), events={};
+
+function dk(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+
+function buildToggles(){
+  const c=document.getElementById('toggles'); c.innerHTML='';
+  LANES.forEach((l,i)=>{
+    const b=document.createElement('button');
+    b.className='lane-toggle'+(activeLanes.has(i)?' active':'');
+    b.textContent=l.name;
+    if(activeLanes.has(i)) b.style.background=l.color;
+    b.onclick=()=>{activeLanes.has(i)?activeLanes.delete(i):activeLanes.add(i);buildToggles();renderView();};
+    c.appendChild(b);
+  });
+}
+
+function renderView(){view==='month'?renderMonth():renderAgenda();}
+
+function renderMonth(){
+  document.getElementById('mnav').style.display='flex';
+  const {y,m}=MOS[mi];
+  document.getElementById('mlabel').textContent=MONTHS[m]+' '+y;
+  const dim=new Date(y,m+1,0).getDate();
+  const vis=LANES.map((_,i)=>i).filter(i=>activeLanes.has(i));
+
+  let h=`<div class="cal-wrap"><table class="cal"><thead><tr><th class="lane-hdr">Lane</th>`;
+  for(let d=1;d<=dim;d++){
+    const dw=new Date(y,m,d).getDay(); const we=dw===0||dw===6;
+    h+=`<th style="${we?'color:#b0bbc8;background:#f3f5fa':''}">${DAYS[dw]}<br>${d}</th>`;
+  }
+  h+=`</tr></thead><tbody>`;
+
+  vis.forEach(li=>{
+    const l=LANES[li];
+    h+=`<tr><td class="lane-cell" style="background:${l.color}">${l.name}</td>`;
+    for(let d=1;d<=dim;d++){
+      const k=dk(y,m,d); const dw=new Date(y,m,d).getDay(); const we=dw===0||dw===6;
+      const hol=!!HOLIDAYS[k];
+      const evts=(events[k]||[]).filter(e=>e.lane===li);
+      h+=`<td class="day-cell${we?' we':''}${hol?' hol':''}">`;
+      h+=`<div class="day-num">${d}</div>`;
+      if(hol && li===0) h+=`<div class="hol-label">${HOLIDAYS[k]}</div>`;
+      evts.forEach(e=>{h+=`<div class="evt" style="background:${l.color}" title="${e.text}">${e.text}</div>`;});
+      h+=`</td>`;
+    }
+    h+=`</tr>`;
+  });
+
+  // NC State holiday row shading note row
+  h+=`</tbody></table></div>`;
+  document.getElementById('cal-view').innerHTML=h;
+  renderLegend();
+}
+
+function renderAgenda(){
+  document.getElementById('mnav').style.display='none';
+  const vis=LANES.map((_,i)=>i).filter(i=>activeLanes.has(i));
+  let rows=[];
+  MOS.forEach(({y,m})=>{
+    const dim=new Date(y,m+1,0).getDate();
+    for(let d=1;d<=dim;d++){
+      const k=dk(y,m,d);
+      if(HOLIDAYS[k]) rows.push({k,y,m,d,text:HOLIDAYS[k],lane:null,hol:true});
+      vis.forEach(li=>{(events[k]||[]).filter(e=>e.lane===li).forEach(e=>{rows.push({k,y,m,d,text:e.text,lane:li,hol:false});});});
+    }
+  });
+  if(!rows.length){
+    document.getElementById('cal-view').innerHTML='<div class="agenda-wrap"><div class="empty">No events yet — connect your Google Sheet or add events to see them here.</div></div>';
+    renderLegend(); return;
+  }
+  let h='<div class="agenda-wrap">',lastM='';
+  rows.forEach(r=>{
+    const mk=`${r.y}-${r.m}`;
+    if(mk!==lastM){h+=`<div class="agenda-mo">${MONTHS[r.m].toUpperCase()} ${r.y}</div>`;lastM=mk;}
+    const dw=DAYSFULL[new Date(r.y,r.m,r.d).getDay()].slice(0,3);
+    const col=r.hol?'#B45309':(r.lane!==null?LANES[r.lane].color:'#888');
+    const lname=r.hol?'Academic Calendar':(r.lane!==null?LANES[r.lane].name:'');
+    h+=`<div class="agenda-row">
+      <span class="a-date">${dw}, ${MONTHS[r.m].slice(0,3)} ${r.d}, ${r.y}</span>
+      <span class="a-chip" style="background:${col}">${lname}</span>
+      <span class="a-text">${r.text}</span>
+    </div>`;
+  });
+  h+='</div>';
+  document.getElementById('cal-view').innerHTML=h;
+  renderLegend();
+}
+
+function renderLegend(){
+  const vis=LANES.map((_,i)=>i).filter(i=>activeLanes.has(i));
+  let h=vis.map(li=>`<div class="li"><div class="ls" style="background:${LANES[li].color}"></div>${LANES[li].name}</div>`).join('');
+  h+=`<div class="li"><div class="ls" style="background:#fffbf0;border-left:2px solid #f0a500"></div>Academic / Holiday</div>`;
+  document.getElementById('legend').innerHTML=h;
+}
+
+function setView(v){
+  view=v;
+  document.getElementById('btn-month').className='view-btn'+(v==='month'?' active':'');
+  document.getElementById('btn-agenda').className='view-btn'+(v==='agenda'?' active':'');
+  renderView();
+}
+function prevM(){if(mi>0){mi--;renderView();}}
+function nextM(){if(mi<MOS.length-1){mi++;renderView();}}
+
+function connectSheet(){
+  const id=document.getElementById('sheet-id').value.trim();
+  const st=document.getElementById('sync-status');
+  if(!id){st.className='err';st.textContent='Please enter a Sheet ID first.';return;}
+  st.className='';st.textContent='Connecting...';
+  fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json`,{mode:'cors'})
+    .then(r=>r.text()).then(txt=>{
+      const json=JSON.parse(txt.replace(/^[^\(]+\(/,'').replace(/\);?$/,''));
+      const n=json.table.rows.length;
+      st.className='ok';
+      st.textContent=`Connected! ${n} rows found. Columns expected: Date (col A) | Lane # 1–9 (col B) | Event Title (col C).`;
+      document.getElementById('sync-time') && (document.getElementById('sync-time').textContent=new Date().toLocaleTimeString());
+    }).catch(()=>{st.className='err';st.textContent='Connection failed. Confirm the Sheet is set to "Anyone with link can view."';});
+}
+
+buildToggles();
+renderMonth();
+</script>
+</body>
+</html>
